@@ -105,6 +105,10 @@ class ResultadoGlobulo:
         return self._a_um(self.sigma_mediana_px)
 
     @property
+    def sigma_std_um(self):
+        return self._a_um(self.sigma_std_px)
+
+    @property
     def fwhm_um(self):
         return self._a_um(self.fwhm_px)
 
@@ -119,6 +123,10 @@ class ResultadoGlobulo:
     @property
     def mtf10_ciclos_um(self):
         return self.mtf10_ciclos_px / self.um_por_px if self.um_por_px is not None else None
+
+    @property
+    def mtf50_no_param_ciclos_um(self):
+        return self.mtf50_no_param_ciclos_px / self.um_por_px if self.um_por_px is not None else None
 
 
 # ============================================================

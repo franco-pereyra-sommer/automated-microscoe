@@ -45,23 +45,33 @@ cam.conectar()
 
 #%% 2) PARÁMETROS (los que cambiás entre corridas)
 
-CARPETA_SALIDA = r"C:\BackUp\Facultad\Labo 7\Fotos\26.11.09 medicion de aumentos y parametros de camara"
+CARPETA_SALIDA = r"C:\BackUp\Facultad\Labo 7\Fotos\26.11.17 medicion de aumentos y parametros de camara"
 
-MUESTRA = "muestra 1"           # cambiar al cambiar de muestra (va en el nombre de la carpeta)
-PASADA = 1                      # cambiar en cada corrida del mismo (x, y): no se mezclan fotos de corridas distintas
+MUESTRA = "muestra grilla 10 micrones"           # cambiar al cambiar de muestra (va en el nombre de la carpeta)
+PASADA = 4                      # cambiar en cada corrida del mismo (x, y): no se mezclan fotos de corridas distintas
 
-X_MM, Y_MM = 150, 150           # el campo visual de esta corrida
+# X_MM, Y_MM = 150, 150           # el campo visual de esta corrida
+
+X_MM, Y_MM = 148.3625, 149.2
+
+Z_MM = 27.46
 
 Z_ARRIBA_SEGURO = 27.9          # LEJOS del foco: de acá sale la línea de base (los de 26.09.11 para x=150, y=150: ajustar)
-Z_MIN_SEGURIDAD = 27.6          # el barrido nunca baja de acá (distancia de trabajo del objetivo: 300 µm)
+
+Z_ARRIBA_SEGURO = Z_MM + 0.025
+
+Z_MIN_SEGURIDAD = 27.5          # el barrido nunca baja de acá (distancia de trabajo del objetivo: 300 µm)
+
+Z_MIN_SEGURIDAD = Z_MM - 0.025
+
 PASO_Z_MM = 0.0025              # una foto cada 2.5 µm; el análisis puede saltear fotos para emular un paso de 5 µm
 
 PIXFORMAT = "RGB565"            # constantes de toda la medición
-RESOLUCION = "QVGA"
-WHITEBAL = (66.22236, 61.43028, 60.206)     # (rojo, verde, azul), fijo; None = automático (el de 26.09.11)
+RESOLUCION = "4K"# "QVGA"
+WHITEBAL = (66.22236, 61.43028, 60.206)     # None(rojo, verde, azul), fijo; None = automático (el de 26.09.11)
 
-EXPOSICIONES_US = [None, 15000, 50000]      # None = exposición automática
-GANANCIAS_DB = [None, 15, 35]               # None = ganancia automática
+EXPOSICIONES_US = [None, 50000]#15000, 50000]      # None = exposición automática
+GANANCIAS_DB = [None, 25]#15, 35]               # None = ganancia automática
 
 ESPERA_MOVIMIENTO = 0.5         # segundos que se espera después de cada movimiento (vibraciones), como la búsqueda
 
@@ -91,35 +101,37 @@ n_barridos = len(EXPOSICIONES_US) * len(GANANCIAS_DB)
 print(f"{n_barridos} barridos de unas {fotos_por_barrido} fotos en (x, y) = ({X_MM}, {Y_MM}), {MUESTRA}, pasada {PASADA}")
 
 # Se revisa TODO antes de mover: diccionarios de cámara y que ninguna carpeta tenga ya fotos
-for exposure_us in EXPOSICIONES_US:
-    for gain_db in GANANCIAS_DB:
+for exposure_us, gain_db in zip(EXPOSICIONES_US,GANANCIAS_DB):
+    # for gain_db in GANANCIAS_DB:
 
-        validar_dict_params_camara(armar_dict_params(exposure_us, gain_db))
+    validar_dict_params_camara(armar_dict_params(exposure_us, gain_db))
 
-        carpeta = carpeta_del_barrido(exposure_us, gain_db)
+    carpeta = carpeta_del_barrido(exposure_us, gain_db)
 
-        if carpeta.exists() and any(carpeta.glob("*.jpg")):
-            raise FileExistsError(f"Ya hay fotos en {carpeta}: cambiá PASADA.")
+    if carpeta.exists() and any(carpeta.glob("*.jpg")):
+        raise FileExistsError(f"Ya hay fotos en {carpeta}: cambiá PASADA.")
 
 
-for exposure_us in EXPOSICIONES_US:
+# for exposure_us in EXPOSICIONES_US:
 
-    for gain_db in GANANCIAS_DB:
+#     for gain_db in GANANCIAS_DB:
 
-        print(f"\n=== Exposición {exposure_us} | Ganancia {gain_db} ===")
+for exposure_us, gain_db in zip(EXPOSICIONES_US,GANANCIAS_DB):
 
-        barrido_con_fotos(
-            cam,
-            grua,
-            X_MM,
-            Y_MM,
-            z_arriba_seguro=Z_ARRIBA_SEGURO,
-            z_min_seguridad=Z_MIN_SEGURIDAD,
-            dict_params_camara=armar_dict_params(exposure_us, gain_db),
-            carpeta_guardado=carpeta_del_barrido(exposure_us, gain_db),
-            paso_z=PASO_Z_MM,
-            espera_movimiento=ESPERA_MOVIMIENTO,
-        )
+    print(f"\n=== Exposición {exposure_us} | Ganancia {gain_db} ===")
+
+    barrido_con_fotos(
+        cam,
+        grua,
+        X_MM,
+        Y_MM,
+        z_arriba_seguro=Z_ARRIBA_SEGURO,
+        z_min_seguridad=Z_MIN_SEGURIDAD,
+        dict_params_camara=armar_dict_params(exposure_us, gain_db),
+        carpeta_guardado=carpeta_del_barrido(exposure_us, gain_db),
+        paso_z=PASO_Z_MM,
+        espera_movimiento=ESPERA_MOVIMIENTO,
+    )
 
 print("\nListo. Fotos en:", CARPETA_DE_ESTE_XY)
 

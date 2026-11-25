@@ -60,11 +60,11 @@ CÓMO USAR ESTE ARCHIVO
     - Ejes cámara-impresora (nota, 2026-10-22): x de la impresora = filas de la imagen; y =
       columnas; signos +1/+1. Un objeto por debajo del centro de la imagen se centra con x+; uno a
       la derecha, con y+.
-    - Escala medida en QVGA con la lente nueva (nota, 2026-10-22; moviendo la platina una distancia
+    - Escala medida en QVGA con la lente militar (nota, 2026-10-22; moviendo la platina una distancia
       conocida): ~0.388 µm/px, igual en filas y columnas. Campo visual: 93 µm en x (240 px) por
       124 µm en y (320 px).
     - Medida más vieja en 4K/WQXGA2 (nota, oct.): campo visual 0.214 mm (x) por 0.286 mm (y),
-      imprecisa. Verificar si sigue valiendo con la lente nueva.
+      imprecisa. Verificar si sigue valiendo con la lente militar.
 
 
 3. CÓMO SE TRABAJA

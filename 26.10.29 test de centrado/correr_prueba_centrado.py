@@ -89,7 +89,7 @@ print(f"{grua.pregunta_posicion_actual() = }")
 
 #%% 3) LA PRUEBA
 
-# calibracion = crear_calibracion()
+# calibracion = crear_calibracion() # A mano me dio 0.3915 y me parece que corriendo esto me dio lo mismo
 # print(calibracion)
 
 

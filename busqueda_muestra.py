@@ -506,7 +506,7 @@ def buscar_foco_en_xy(
     z_arriba_seguro,
     z_min_seguridad,
     dict_params_global,
-    aumento_deteccion,
+    aumento_deteccion = {"laplacian": 0.15, "tenengrad": 0.4, "varianza": 5},
     z_seguro_xy=40.0,
     pasos_linea_base=5,
     fotos_seguidas_para_detectar=2,

@@ -23,6 +23,12 @@ CÓMO USAR ESTE ARCHIVO
 A. REGISTRO DE CAMBIOS DE LOS MÓDULOS BASE
 ======================================================================================================
 
+2026-11-12  (Claude, a pedido de Franco: test de centrado; registrado el 2026-11-15)
+  - No se tocó ningún módulo base: los cambios fueron en 26.10.29 (prueba_centrado.py; qué hace ahora, en la
+    sección D) y en tests/: simuladores.py (CamaraFalsaConMuestra: parámetro nuevo grano, textura del
+    mundo falso) y test_prueba_centrado.py (18 pruebas; ya no se omiten, porque 26.10.29 pasa el
+    diccionario de cámara).
+
 2026-11-09  (Claude, a pedido de Franco: mejorar posicionar_en_muestra())
   - busqueda_muestra.py: UNA función, buscar_foco_en_xy(), reemplaza a buscar_muestra_en_z() y a
     posicionar_en_muestra(). Sin alias: los nombres viejos ya no existen (llamarlos da AttributeError;
@@ -379,14 +385,18 @@ D. APLICACIONES (en orden cronológico; la fecha de la carpeta es la de inicio)
   Detectar puntos violetas, centrar la imagen en cada uno (dentro de la celda de 12.5 µm de la
   impresora) y fotografiarlo sin repetir fotos. Un barrido devolvió una sola foto, con un glóbulo
   violeta que no se ve centrado. Preguntas abiertas: (1) ¿fotografía todos los puntos que encuentra o
-  deja algunos? (se responde mirando una por una las fotos del barrido); (2) ¿centra bien? (lo prueba
+  deja algunos? (se responde mirando una por una las fotos del barrido); (2) ¿centra bien? (sí, según
   26.10.29). Ojo: FOV_X_MM y FOV_Y_MM estaban al revés en correr_barrido_puntos.py y desvirtuaban el
   centrado.
 
-[26.10.29] Test de centrado -- NO PROBADO
+[26.10.29] Test de centrado -- PROBADO
   Prueba por separado que mover la impresora para centrar un píxel elegido al azar lo deja de verdad en
   el centro (usa centrado.py de 26.10.16). Se hizo porque el sistema óptico cambia todo el tiempo y así
-  no hay que reconfigurar la cámara ni la detección de puntos violetas. Todavía no se corrió.
+  no hay que reconfigurar la cámara ni la detección de puntos violetas. Centra bien (Franco, 2026-11-15,
+  mirando las fotos que devuelve el código). Desde el 2026-11-12: el píxel se elige a más de 6.25 µm del
+  centro en algún eje (fuera de la celda central), las fotos marcadas llevan la grilla punteada de la
+  impresora y, si no queda centrado, hace un paso de corrección (max_correcciones, por defecto 1) con el
+  mismo procedimiento de fotos. Con esas fotos se midió la escala: 0.3915 µm/px (pendiente 2).
 
 [26.11.09] Medición de aumentos y parámetros de cámara -- NO PROBADO
   Para elegir los aumentos ("x") de buscar_foco_en_xy() y ver qué parámetros de cámara ayudan más al
@@ -399,8 +409,39 @@ D. APLICACIONES (en orden cronológico; la fecha de la carpeta es la de inicio)
 [26.11.11] Resolución y contraste -- EN PRUEBA
   Mide resolución (ancho del borde, MTF) y contraste de glóbulos marcados en ImageJ: rayos desde el centro y
   una ERF por rayo (el rayo se descarta si choca con un vecino). Probado con glóbulos sintéticos y con la foto
-  del construido del 2026-10-29; falta correrlo en el equipo, medir la escala con la grilla y pasar a la mesa.
+  del construido del 2026-10-29; falta correrlo en el equipo (la mesa ya está medida, ver más abajo).
   Ojo: el CSV de ImageJ del micro de mesa viene en pulgadas (TIFF de 96 dpi): px_por_unidad=96.
+  Escala por grilla (2026-11-15): escala_grilla.py mide el paso de las marcas de la foto de una grilla
+  (centros sub-píxel, todas las marcas, aguanta la inclinación) y da um/px con error (estadístico + no
+  linealidad del campo + tolerancia de la grilla); correr_escala_grilla.py lo corre y guarda figura y CSV.
+  Mesa (Grilla_40X.tiff): 0.09236 +- 0.00019 um/px (0.2 %) suponiendo 10 um entre marcas vecinas (una larga
+  cada 5). Ojo: la barra "10 um" del cartel mide 221 px = 2.04 pasos de grilla: una de las dos está mal; el
+  tamaño de los glóbulos y el campo del construido (QVGA) dan la razón a la grilla. Falta la foto de la
+  grilla del construido (misma configuración que las fotos de glóbulos).
+  Comparación de los dos sistemas (2026-11-15): correr_resolucion_y_contraste.py recibe las fotos de glóbulos
+  y sus CSV, el rectángulo del campo del construido dentro de la foto de la mesa y las fotos de grillas, y da
+  escala, resolución y contraste de cada sistema y la comparación glóbulo por glóbulo. campo_comun.py empareja
+  los glóbulos por posición (el orden de los dos CSV NO coincide: los glóbulos 1 y 3 están cruzados), ajusta
+  una semejanza entre las dos fotos (rotación 2.11 grados; 2.150 +- 0.007 px del construido por px de la mesa)
+  y, si el construido no tiene foto de grilla, saca su escala de ahí: 0.04295 +- 0.00017 um/px (calibración
+  cruzada, usa la escala de la mesa). Con los 7 glóbulos: sigma del construido / sigma de la mesa = 1.36 +-
+  0.03 en gris; MTF50 = 0.73 veces y Weber del borde = 0.63 veces las de la mesa (ojo: la foto del
+  construido está desenfocada, sigma ~13-16 px, parte de la diferencia puede ser foco). Resultados en
+  resultados\ (escalas, mesa, construido, comparacion_*); los del 2026-11-11 con la escala de QVGA quedaron en
+  resultados\viejos_2026-11-11_escala_QVGA.
+  Discrepancia sin explicar: la foto del 2026-10-29 y la escala de QVGA (0.3915 um/px) son las dos con la lente
+  militar (llegó el 2026-10-20), así que no es un cambio de lente. Extrapolando la escala de QVGA a 2592 x 1944
+  daría 0.0483 um/px, 12 % más que la calibración cruzada (0.04295). Candidatos: que QVGA no abarque el mismo
+  campo que la foto completa, que la escala cambie con z (la foto es de z=27.58), un error en el 0.3915 o en
+  la calibración cruzada (círculos marcados a mano). Se resuelve con la foto de una grilla con el construido
+  a 2592 x 1944 (y otra en QVGA) en la misma configuración. Tolerancia de la grilla: desconocida (0 por ahora).
+
+  [26.11.17] 26.11.17 barrido mosaico -- NO PROBADO (probado con simuladores)
+    Reemplaza al barrido de 26.09.29: foco inicial con buscar_foco_en_xy() (aumentos laplacian 0.15, tenengrad 0.5,
+    varianza 6; ya no posicionar_en_muestra()), espiral con moverse_a_xy(), autofocus() en CADA tile con la métrica
+    que confirmó el foco, foto 4K y manifiesto (tiles.csv, parametros_barrido.json). Paso entre tiles = campo del 4K
+    x (1 - solape), con el campo de la escala 0.04295 um/px (2026-10-29): ver pendiente 2 (discrepancia de 12 %).
+    La reconstrucción (26.09.29) sigue importando metricas_enfoque, que ya no existe: falta portarla.
 
 ======================================================================================================
 E. PENDIENTES E IDEAS
@@ -411,7 +452,16 @@ E. PENDIENTES E IDEAS
       el nombre y si se parte.
    2. Escala (µm/px) y campo visual por resolución: viven en una aplicación (FOV_X_MM, FOV_Y_MM) y en
       notas. Pasarlos a camara_openmv.py (regla de centralización) y volver a medir en 4K con la lente
-      nueva.
+      militar.
+      Escala en QVGA con la lente militar (Franco, 2026-11-15): con las fotos del test de centrado midió
+      0.3915 µm/px. La escala automática, crear_calibracion() (0.386 por fila / 0.388 por columna, a partir
+      de FOV_X_MM y FOV_Y_MM), da casi lo mismo, y Franco recuerda (sin haberlo anotado) que la calibración
+      del código original, la que comentó por desconfianza, daba ~0.39: la escala automática es
+      probablemente muy confiable. El 0.10 que Franco calculó en el labo estaba mal (causa sin determinar).
+      Falta anotar el valor que imprime la automática en el equipo: los 0.386 / 0.388 los obtuvo Claude
+      corriendo crear_calibracion() sobre las constantes del código, no son una salida que Franco haya
+      pasado ni anotado. Ojo (2026-11-15): correr_prueba_centrado.py todavía
+      tiene activa la línea de 0.1064 µm/px (la mal calculada) y comentada crear_calibracion().
    3. Clase MicroscopioCosmos (26.10.16): decidir qué se queda, qué va a los base y qué a módulos de
       combinación (REGLAS_CODIGO.txt, secciones 3 y 11), cuando Franco lo pida.
    4. Main_server.py (raíz, 45 KB) y 26.08.27 servidor: clasificar.

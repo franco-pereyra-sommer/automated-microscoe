@@ -393,7 +393,7 @@ def graficar_relativo_a_la_linea_de_base(
         eje.axhline(1, color="black", linewidth=0.8)
 
         for aumento in aumentos_candidatos:
-            eje.axhline(1 + aumento, color="gray", linestyle="--", linewidth=0.8)
+            eje.axhline(1 + aumento, color="red", linestyle="--", linewidth=1)
 
         if escala_log:
             eje.set_yscale("log")

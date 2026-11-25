@@ -1,0 +1,2 @@
+sistema,um_entre_marcas,paso_px,um_por_px,error_um_por_px,error_rel,error_estadistico_rel,no_linealidad_rel,error_nominal_rel,px_por_um,n_marcas,n_marcas_detectadas,inclinacion_grados,marcas_por_marca_larga,paso_izquierda_px,paso_derecha_px,paso_local_min_px,paso_local_max_px,advertencias
+mesa,10.0,108.2702581643864,0.0923614681403736,0.00018868149088030212,0.002042859372845163,0.0001783136258695225,0.0020350623253479476,0.0,10.82702581643864,34,34,0.840847833709687,5.0,108.44659356811053,108.18063484737766,108.12772258275658,108.94077715017276,

@@ -14,7 +14,7 @@ Propuestas para la base (si hay): ninguna por ahora (Franco, 2026-11-11: no agre
     La escala (um/px) de cada sistema entra como parámetro (UM_POR_PX); cuando se la mida con la grilla de
     10 um corresponde proponerla para la base (ver REGLAS_CODIGO.txt, sección 4).
 Estado: EN PRUEBA        Resultado: probado con glóbulos sintéticos (test_perfiles_de_borde.py) y con la
-    foto del 2026-10-29; falta correrlo en el equipo y medir la escala con la grilla.
+    foto del 2026-10-29; falta correrlo en el equipo (la escala por grilla está en correr_escala_grilla.py).
 
 Archivos de esta carpeta:
     circulos_imagej.py        lee los CSV de ImageJ (centro y diámetro aproximado de cada glóbulo)
@@ -22,6 +22,11 @@ Archivos de esta carpeta:
     resolucion_contraste.py   sigma -> FWHM, ancho 10-90, MTF; contraste; medir_globulo()
     graficos_resolucion.py    figura de diagnóstico de 4 paneles por glóbulo
     test_perfiles_de_borde.py pruebas con glóbulos sintéticos
+    correr_escala_grilla.py   escala (um/px) y su error a partir de la foto de una grilla (escala_grilla.py, graficos_escala.py,
+                              test_escala_grilla.py); da el valor para UM_POR_PX de este script
+    correr_resolucion_y_contraste.py  junta todo para los dos sistemas (escala por grilla o por calibración cruzada, resolución,
+                              contraste y comparación glóbulo por glóbulo); usa procesar_imagen() de este script
+                              (campo_comun.py, comparacion_sistemas.py, graficos_comparacion.py, test_campo_comun.py)
 """
 
 import csv
@@ -44,8 +49,18 @@ RUTA_IMAGEN = CARPETA_FOTOS / "116684 (147.7875, 139.3625, 27.58) 2026-10-29_15-
 RUTA_CSV = CARPETA_FOTOS / "circulos generados en ImagJ de los globulos rojos aproximados_muestra_microscopio_construido.csv"
 CARPETA_SALIDA = Path(r"C:\BackUp\Facultad\Labo 7\env_labo7\26.11.11 resolucion y contraste\resultados")
 
-# Escala de ESTA foto en um/px, medida con la grilla de 10 um (o con ImageJ). None = resultados solo en px.
-UM_POR_PX = None
+# Escala de ESTA foto en um/px. None = resultados solo en px.
+# Aproximación: la escala medida (0.3915 um/px, con la lente militar, la misma de la foto del 2026-10-29) corresponde a
+# QVGA (320x240); esta foto es 2592x1944 y se supone el mismo campo (el sensor reduce sin recortar), así que cada píxel
+# abarca 320/2592 de lo que abarcaba a QVGA -> 0.0483 um/px.
+# OJO (2026-11-15): la calibración cruzada con los mismos glóbulos en la foto de la mesa (correr_resolucion_y_contraste.py,
+# escala de la mesa medida con su grilla) da 0.04295 +- 0.00017 um/px, 12 % menos; causa sin determinar (no es un cambio
+# de lente). Los sigma_um y las frecuencias en ciclos/um de este script dependen de cuál se use. Reemplazar por la medida
+# con la grilla de 10 um sobre esta misma configuración (foto de 2592x1944) cuando se la tenga.
+UM_POR_PX_QVGA = 0.3915
+ANCHO_QVGA_PX = 320
+ANCHO_FOTO_PX = 2592
+UM_POR_PX = UM_POR_PX_QVGA * ANCHO_QVGA_PX / ANCHO_FOTO_PX
 # Unidades del CSV de ImageJ: 1.0 si está en píxeles (micro construido); 96.0 si es el CSV del micro de
 # mesa sin calibrar (el TIFF trae 96 dpi y ImageJ mide en pulgadas).
 PX_POR_UNIDAD_CSV = 1.0
@@ -67,7 +82,8 @@ COLUMNAS_CSV = [
     "fwhm_px", "w1090_px", "mtf50_ciclos_px", "mtf10_ciclos_px", "mtf50_no_param_ciclos_px",
     "michelson", "michelson_dispersion", "weber_borde", "weber_borde_dispersion", "weber_interior",
     "nivel_interior", "nivel_fondo", "radio_px", "desvio_circulo_px",
-    "um_por_px", "fwhm_um", "w1090_um", "mtf50_ciclos_um", "motivos_descarte", "advertencias",
+    "um_por_px", "sigma_um", "sigma_dispersion_um", "fwhm_um", "w1090_um",
+    "mtf50_ciclos_um", "mtf10_ciclos_um", "mtf50_no_param_ciclos_um", "motivos_descarte", "advertencias",
 ]
 
 
@@ -86,8 +102,10 @@ def _fila_resumen(circulo, canal, resultado):
         "weber_interior": resultado.weber_interior,
         "nivel_interior": resultado.nivel_interior, "nivel_fondo": resultado.nivel_fondo,
         "radio_px": resultado.circulo.radio_px, "desvio_circulo_px": resultado.circulo.rms_px,
-        "um_por_px": resultado.um_por_px, "fwhm_um": resultado.fwhm_um, "w1090_um": resultado.w1090_um,
-        "mtf50_ciclos_um": resultado.mtf50_ciclos_um,
+        "um_por_px": resultado.um_por_px, "sigma_um": resultado.sigma_mediana_um, "sigma_dispersion_um": resultado.sigma_std_um,
+        "fwhm_um": resultado.fwhm_um, "w1090_um": resultado.w1090_um,
+        "mtf50_ciclos_um": resultado.mtf50_ciclos_um, "mtf10_ciclos_um": resultado.mtf10_ciclos_um,
+        "mtf50_no_param_ciclos_um": resultado.mtf50_no_param_ciclos_um,
         "motivos_descarte": "; ".join(f"{motivo}: {n}" for motivo, n in resultado.motivos_descarte.items()),
         "advertencias": " | ".join(resultado.advertencias),
     }

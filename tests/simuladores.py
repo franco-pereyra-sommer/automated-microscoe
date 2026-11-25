@@ -458,3 +458,23 @@ class CamaraFalsaConMuestra(CamaraFalsa):
 
 
 # %%
+
+
+class CamaraFalsaPlanoInclinado(CamaraFalsa):
+    """
+    Como CamaraFalsa, pero el plano de foco está inclinado: z_foco(x, y) = z_foco0 + pendiente_x*(x-x0) + pendiente_y*(y-y0),
+    con (x0, y0) la posición de la impresora cuando se crea. Así el foco se pierde al moverse en XY, como en el equipo.
+    Agregado el 2026-11-17 (barrido del mosaico).
+    """
+
+    def __init__(self, impresora, z_foco, pendiente_x=0.0, pendiente_y=0.0, **kwargs):
+        super().__init__(impresora, z_foco=z_foco, **kwargs)
+        self._z0 = z_foco
+        self._x0 = float(impresora.posicion_x)
+        self._y0 = float(impresora.posicion_y)
+        self.pendiente_x, self.pendiente_y = pendiente_x, pendiente_y
+
+    def _imagen(self):
+        self.z_foco = (self._z0 + self.pendiente_x * (float(self.impresora.posicion_x) - self._x0)
+                       + self.pendiente_y * (float(self.impresora.posicion_y) - self._y0))
+        return super()._imagen()
