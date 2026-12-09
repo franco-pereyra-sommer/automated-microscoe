@@ -1,0 +1,8 @@
+Resolución axial, canal gris, referencia z = 27.425 mm, 12 glóbulos, ajuste 'celda' (72 puntos, 13 parámetros)
+  k = 7.67 px/um [7.10, 8.17]   (con la escala de 0.04287 um/px: 0.329 um/um)
+  NA efectiva = 2k = 0.66 [0.61, 0.70]   (comparar con la NA grabada en el objetivo)
+  sigma0 (mediana entre glóbulos) = 14.0 px = 0.60 um [0.55, 0.67]; incluye el borde propio del glóbulo
+  profundidad de campo (sigma <= raiz(2) sigma0 = 2 sigma0 / k) = 3.62 um [3.19, 4.31]
+  otros criterios con la misma sigma0 y k (sigma <= c sigma0): c=1.2 -> 2.42 um; c=2 -> 6.32 um
+  residuo RMS de sigma_rel: 5.1 px; k según el modo de foco: comun 7.38, plano 7.63, celda 7.67
+  desfase de foco entre glóbulos (z0_i - z_ref): de -1.07 a +0.80 um

@@ -1,0 +1,42 @@
+Contraste con el ruido de la cámara (niveles de gris del archivo JPEG, sin linealizar); 50 cuadros en blanco y 50 en negro
+  ajustes de cámara de las fotos de ruido (dados por Franco, unidades supuestas): {'exposure_us': 49948, 'gain_db': 25.0145, 'whitebal': (66.22236, 61.43028, 60.206)}
+
+1. Rango dinámico DR = (blanco - negro) / sigma del negro
+  gris  blanco  152.2, negro  2.01; sigma del negro medido 0.102 (usado 0.289) -> DR >= 520 = 54.3 dB = 9.0 bits (con el sigma medido, sin piso: 1477)   <- negro sin ruido resuelto: sigma del negro = piso de cuantización, DR es COTA INFERIOR
+  G     blanco  149.9, negro  4.01; sigma del negro medido 0.118 (usado 0.289) -> DR >= 505 = 54.1 dB = 9.0 bits (con el sigma medido, sin piso: 1233)   <- negro sin ruido resuelto: sigma del negro = piso de cuantización, DR es COTA INFERIOR
+  R     blanco  156.2, negro  0.00; sigma del negro medido 0.036 (usado 0.289) -> DR >= 541 = 54.7 dB = 9.1 bits (con el sigma medido, sin piso: 4318)   <- negro sin ruido resuelto: sigma del negro = piso de cuantización, DR es COTA INFERIOR
+  B     blanco  153.7, negro  0.00; sigma del negro medido 0.019 (usado 0.289) -> DR >= 532 = 54.5 dB = 9.1 bits (con el sigma medido, sin piso: 8007)   <- negro sin ruido resuelto: sigma del negro = piso de cuantización, DR es COTA INFERIOR
+  El mismo rango sobre el ruido AL NIVEL DEL BLANCO (el que compite con una diferencia de niveles en una foto):
+  gris  sigma del blanco 3.03 -> 49.6 = 33.9 dB
+  G     sigma del blanco 4.21 -> 34.6 = 30.8 dB
+  R     sigma del blanco 5.92 -> 26.4 = 28.4 dB
+  B     sigma del blanco 6.28 -> 24.5 = 27.8 dB
+
+2. Contraste mínimo detectable C_min = k / DR (fracción del rango de señal; k entre 4 y 5, criterio de Rose)
+  gris  con DR (cota): k=4: 0.77 %, k=5: 0.96 %   |   con el ruido del blanco: k=4: 8.1 % (12.1 niveles), k=5: 10.1 % (15.1 niveles)
+  G     con DR (cota): k=4: 0.79 %, k=5: 0.99 %   |   con el ruido del blanco: k=4: 11.6 % (16.9 niveles), k=5: 14.4 % (21.1 niveles)
+  R     con DR (cota): k=4: 0.74 %, k=5: 0.92 %   |   con el ruido del blanco: k=4: 15.2 % (23.7 niveles), k=5: 19.0 % (29.6 niveles)
+  B     con DR (cota): k=4: 0.75 %, k=5: 0.94 %   |   con el ruido del blanco: k=4: 16.3 % (25.1 niveles), k=5: 20.4 % (31.4 niveles)
+
+Ruido temporal (método de pares, EMVA 1288) y correlación entre píxeles vecinos
+  gris  blanco sigma 3.03 (por píxel 3.07; desvío entre pares 0.007), correlación a 1 px h +0.81 v +0.78; en 255: 0.0000 %   |   negro sigma 0.102, píxeles sin ninguna variación 79 %, en 0: 0.0 %
+  G     blanco sigma 4.21 (por píxel 4.25; desvío entre pares 0.010), correlación a 1 px h +0.84 v +0.80; en 255: 0.0000 %   |   negro sigma 0.118, píxeles sin ninguna variación 74 %, en 0: 0.0 %
+  R     blanco sigma 5.92 (por píxel 5.95; desvío entre pares 0.016), correlación a 1 px h +0.89 v +0.79; en 255: 0.0000 %   |   negro sigma 0.036, píxeles sin ninguna variación 97 %, en 0: 99.9 %
+  B     blanco sigma 6.28 (por píxel 6.30; desvío entre pares 0.017), correlación a 1 px h +0.83 v +0.79; en 255: 0.0000 %   |   negro sigma 0.019, píxeles sin ninguna variación 100 %, en 0: 100.0 %
+
+Ruido contra nivel (curva medida en el blanco contra la recta de sigma^2 entre negro y blanco)
+  gris  medido: sigma 3.23 en el nivel 104 y 2.85 en el 174; la recta negro-blanco da en esos niveles 2.49 y 3.24 (medido / recta: 0.88 a 1.30)
+  G     medido: sigma 4.38 en el nivel 101 y 3.99 en el 170; la recta negro-blanco da en esos niveles 3.44 y 4.50 (medido / recta: 0.89 a 1.27)
+  R     medido: sigma 6.32 en el nivel 107 y 5.61 en el 183; la recta negro-blanco da en esos niveles 4.91 y 6.41 (medido / recta: 0.88 a 1.29)
+
+3. CNR de los glóbulos = |I_ext - I_int| / sigma (referencia de ruido: 'fondo'; ruido del modelo medido en el blanco)
+  gris  12 glóbulos: CNR mediana 23.6 (de 15.8 a 29.2); I_ext mediana 175, I_int 105; con la recta negro-blanco: 21.2; interior por píxeles: 23.3; menor CNR / criterio de Rose (k=5): 3.2
+  G     12 glóbulos: CNR mediana 18.0 (de 12.6 a 22.0); I_ext mediana 175, I_int 99; con la recta negro-blanco: 15.9; interior por píxeles: 18.0; menor CNR / criterio de Rose (k=5): 2.5
+  R     12 glóbulos: CNR mediana 14.6 (de 10.6 a 17.9); I_ext mediana 176, I_int 88; con la recta negro-blanco: 13.4; interior por píxeles: 14.9; menor CNR / criterio de Rose (k=5): 2.1
+
+Chequeos de consistencia (por canal, mediana entre glóbulos)
+  gris  nivel del fondo del glóbulo / nivel del blanco en el mismo lugar = 1.115 (de 1.053 a 1.148; 1 si la luz y la exposición fueron las mismas); residuo del ajuste / sigma del fondo = 0.90
+  G     nivel del fondo del glóbulo / nivel del blanco en el mismo lugar = 1.113 (de 1.033 a 1.224; 1 si la luz y la exposición fueron las mismas); residuo del ajuste / sigma del fondo = 0.85
+  R     nivel del fondo del glóbulo / nivel del blanco en el mismo lugar = 1.140 (de 1.075 a 1.197; 1 si la luz y la exposición fueron las mismas); residuo del ajuste / sigma del fondo = 0.84
+
+Avisos (33 glóbulos-canal): el nivel exterior (172) cae fuera de los niveles donde se midió el ruido (101 a 170): el modelo 'curva medida (campo blanco)' usa el ruido del extremo.; el nivel exterior (174) cae fuera de los niveles donde se midió el ruido (104 a 174): el modelo 'curva medida (campo blanco)' usa el ruido del extremo.; el nivel exterior (176) cae fuera de los niveles donde se midió el ruido (104 a 174): el modelo 'curva medida (campo blanco)' usa el ruido del extremo.; el nivel exterior (178) cae fuera de los niveles donde se midió el ruido (101 a 170): el modelo 'curva medida (campo blanco)' usa el ruido del extremo.; el nivel exterior (179) cae fuera de los niveles donde se midió el ruido (104 a 174): el modelo 'curva medida (campo blanco)' usa el ruido del extremo.; el nivel exterior (180) cae fuera de los niveles donde se midió el ruido (101 a 170): el modelo 'curva medida (campo blanco)' usa el ru

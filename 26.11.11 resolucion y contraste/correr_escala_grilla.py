@@ -38,7 +38,7 @@ from graficos_escala import graficar_escala
 # CARPETA_FOTOS = Path(r"C:\BackUp\Facultad\Labo 7\Fotos\26.11.11 en busca de sacar resolucion y contraste")
 # CARPETA_FOTOS = Path(r"C:\BackUp\Facultad\Labo 7\Fotos\26.11.17 medicion de aumentos y parametros de camara\muestra grilla 10 micrones xy 148.3625_149.2 - pasada 4\Pixformat RGB565 - resolucion 4K - Exposure 50000 - Gain 25 - Whitebal 66.2224-61.4303-60.206")
 
-CARPETA_FOTOS = Path(r"C:\BackUp\Facultad\Labo 7\Fotos\26.11.17 medicion de aumentos y parametros de camara\muestra grilla 10 micrones xy 148.3625_149.2 - pasada 4\Pixformat RGB565 - resolucion 4K - Exposure 50000 - Gain 25 - Whitebal auto")
+CARPETA_FOTOS = Path(r"C:\BackUp\Facultad\LABO7~1\Fotos\2611~1.17P\MEDICI~1\MUESTR~4.2-P\PIXFOR~2")
 
 
 # CARPETA_SALIDA = Path(r"C:\BackUp\Facultad\Labo 7\env_labo7\26.11.11 resolucion y contraste\resultados")

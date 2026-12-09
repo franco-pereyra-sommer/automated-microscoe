@@ -435,6 +435,38 @@ D. APLICACIONES (en orden cronológico; la fecha de la carpeta es la de inicio)
   campo que la foto completa, que la escala cambie con z (la foto es de z=27.58), un error en el 0.3915 o en
   la calibración cruzada (círculos marcados a mano). Se resuelve con la foto de una grilla con el construido
   a 2592 x 1944 (y otra en QVGA) en la misma configuración. Tolerancia de la grilla: desconocida (0 por ahora).
+  Foto de grilla del construido (2026-12-04): 2026-11-17_12-06-33 (148.3625, 149.2, 27.475).jpg, 2592 x 1944,
+  con escala_grilla: 0.04287 +- 0.00003 um/px (23.33 px/um; paso 233.3 px entre marcas de 10 um; 7 marcas,
+  inclinación -2.5 grados; solo 7 marcas: el error es poco confiable y no se evaluó la no linealidad). Coincide con
+  la calibración cruzada (0.04295 +- 0.00017, diferencia 0.2 %): dos medidas independientes de la escala a 2592 x 1944,
+  y las dos difieren de la extrapolación de QVGA (0.0483). Con esto, la calibración cruzada queda respaldada, no se
+  nota un cambio de escala con z entre 27.475 y 27.58 (al nivel de 0.2 %) y la discrepancia del 12 % queda del lado
+  del 0.3915 de QVGA (o de que QVGA no abarque el mismo campo). Falta la foto de la grilla en QVGA para cerrarlo.
+  Contraste con otras métricas (2026-12-04): contraste_alternativo.py + correr_contraste_alternativo.py (prueba:
+  test_contraste_alternativo.py, 8 pruebas). Mide RMS (desvío/media) y Michelson por percentiles 2-98 en el disco
+  de 1.5 radios del glóbulo, SOLO en los sectores de los rayos que el ajuste de borde dio por válidos (exterior
+  plano: sin vecinos). Un primer intento con el disco entero y un plano de fondo falla en estas fotos: hay glóbulos
+  vecinos sin marcar en ImageJ que entran al ROI y al anillo (en la mesa el piso del anillo daba 0.2-0.3). Con
+  los 7 glóbulos, cociente construido / mesa (menos en el construido en 7 de 7 pares, prueba del signo p = 0.008):
+  RMS 0.51 +- 0.02 (gris), 0.52 +- 0.01 (G), 0.60 +- 0.02 (R); Michelson por percentiles 0.57, 0.58, 0.65. Va en el
+  mismo sentido que el Weber de borde (0.63 en gris) y casi no cambia con el método de elegir los píxeles (el
+  control con disco entero da cocientes parecidos: RMS 0.51, Michelson 0.53 en gris). Ojo: no se linealizó la cámara (curva de tonos, gamma, JPEG contra TIFF), la foto del construido
+  está desenfocada, y n = 7 con glóbulos tocándose (1-2 y 6-7). Resultados en resultados\contraste_alternativo\.
+  Resolución axial (2026-12-08): resolucion_axial.py + correr_resolucion_axial.py + graficos_resolucion_axial.py (prueba:
+  test_resolucion_axial.py, 9 pruebas). Con el barrido en z del 2026-11-25 (7 cuadros, paso 2.5 um, z de 27.4175 a 27.4325) mide el
+  desenfoque relativo de cada cuadro contra el enfocado (27.425) en el recorte de cada glóbulo (la ERF por rayo se cae con
+  desenfoques de unos um) y ajusta sigma_rel^2 = k^2 D^2 - 2 k^2 d_i D (lineal, pocos puntos). Resultado (gris, 12 glóbulos, foco propio
+  de cada uno): k = 7.67 px/um [7.10, 8.17] -> NA efectiva 2k = 0.66 [0.61, 0.70] (comparar con la NA grabada del x40); sigma0 = 0.60 um
+  [0.55, 0.67] (incluye el borde propio del glóbulo); profundidad de campo (sigma <= raiz(2) sigma0, criterio propio por analogía con
+  el rango de Rayleigh, es una convención) = 3.6 um [3.2, 4.3]. El foco cambia entre glóbulos: z0_i - z_ref de -1.1 a +0.8 um (muestra
+  inclinada o curvatura de campo). Resultados en resultados\resolucion_axial\.
+  Tres fotos de la mesa (2026-12-08): micro mesa 1/2/3.tiff son el MISMO campo repetido (los 12 glóbulos se emparejan con los del
+  construido del 2026-11-25). Cociente sigma construido / mesa (gris): 1.31, 1.83, 1.69 (media 1.61, sd 0.27); Weber del borde: 0.66,
+  1.00, 0.85. La foto de mesa de bordes más finos (2) es la de menor contraste, así que no hay una "mejor de las tres" en las dos
+  cosas: se informan las tres (y el rango). Con el construido llevado al mejor foco de cada glóbulo: 1.23, 1.73, 1.60. Resultados en
+  resultados\comparacion_3_fotos_mesa\.
+  Falta: las fotos de fondo blanco y negro (ruido de la cámara) para el contraste con rango dinámico / ruido: no están en las carpetas
+  conectadas.
 
   [26.11.17] 26.11.17 barrido mosaico -- NO PROBADO (probado con simuladores)
     Reemplaza al barrido de 26.09.29: foco inicial con buscar_foco_en_xy() (aumentos laplacian 0.15, tenengrad 0.5,

@@ -69,7 +69,7 @@ SISTEMAS = {
         foto_globulos=CARPETA_FOTOS / "116684 (147.7875, 139.3625, 27.58) 2026-10-29_15-07-58 micro const.jpg",
         csv_globulos=CARPETA_FOTOS / "circulos generados en ImagJ de los globulos rojos aproximados_muestra_microscopio_construido.csv",
         px_por_unidad_csv=1.0,
-        foto_grilla=None, um_entre_marcas=10.0, tolerancia_grilla_um=0.0,
+        foto_grilla=CARPETA_FOTOS / "2026-11-17_12-06-33 (148.3625, 149.2, 27.475).jpg", um_entre_marcas=10.0, tolerancia_grilla_um=0.0,
         um_por_px_manual=None, error_rel_um_por_px_manual=0.0),
 }
 SISTEMA_REFERENCIA = "mesa"          # el de campo más grande: en su foto está marcado el rectángulo
