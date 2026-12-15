@@ -475,6 +475,8 @@ D. APLICACIONES (en orden cronológico; la fecha de la carpeta es la de inicio)
     x (1 - solape), con el campo de la escala 0.04295 um/px (2026-10-29): ver pendiente 2 (discrepancia de 12 %).
     La reconstrucción (26.09.29) sigue importando metricas_enfoque, que ya no existe: falta portarla.
 
+[2026-12-15] — Comparación construido/mesa con 2+3 fotos y 16 glóbulos (correr_comparacion_multifoto.py). Resolución = √2·σ(erf) y contraste = Michelson |B|/A, mediana de rayos válidos por glóbulo y foto; cociente por glóbulo = media de las 6 combinaciones. Gris: resolución 1.55 ± 0.08, contraste 0.74 ± 0.03 (SD entre glóbulos). La foto elegida mueve el coeficiente a 1.26–1.79 y 0.52–0.97: dominante, común a todos los glóbulos. Las 3 fotos de mesa difieren mucho (foco/exposición). Glóbulo 2 de const 2 mal marcado en ImageJ. Estado: EN PRUEBA (falta correrlo en el equipo).
+
 ======================================================================================================
 E. PENDIENTES E IDEAS
 ======================================================================================================
@@ -553,6 +555,45 @@ E. PENDIENTES E IDEAS
       mide presencia más que foco, y sin verificar_presencia un campo vacío se barre entero (unos 80
       pasos) y termina en MuestraNoEncontrada; (d) con un aumento chico hay muchas señales falsas (en
       el simulador, 14 candidatos descartados con 0.5 y 5 con 5.0; la óptica real puede ser distinta).
+  Ideas (sugerencias para modificaciones y códigos futuros; pedidas por Franco el 2026-12-14)
+  18. Fotos sin compresión para caracterizar la cámara (ruido, rango dinámico, resolución). Sugerencia
+      de Claude, sin probar en el equipo. Hoy todas las fotos son JPEG: main_openmv.capture() manda
+      siempre un JPEG por USB (el del sensor si el pixformat es JPEG; img.compress(quality=...) con
+      cualquier otro) y guardar_imagen() escribe esos bytes tal cual, sin recomprimir. Las fotos del
+      2026-11-25 (2592 x 1944) declaran tablas de cuantización de calidad 90 (escala estándar) y croma
+      4:4:4, aunque config_de_una() pide calidad=100 por defecto: verificar que set_quality() llegue a
+      la cámara.
+      Lo que costó en la medición del ruido (100 fotos, 26.11.11): el negro sale recortado y casi sin
+      variación (sigma 0.02-0.12 niveles contra 0.29 del piso de cuantización de 8 bits; entre 74 y 100 %
+      de los píxeles no cambian en 50 cuadros), así que el rango dinámico es solo una cota inferior; y
+      el ruido de las fotos en blanco está correlacionado entre vecinos (0.8 a un píxel), probablemente
+      por el JPEG y el demosaico del sensor (no se separaron las dos causas). El sigma medido es el del
+      archivo, no el del sensor.
+      Para barridos y mosaicos el JPEG conviene (~1.3 MB, rápido): sería un modo de captura opcional
+      para caracterizar la cámara, no un reemplazo. Opciones (según la documentación de OpenMV):
+      GRAYSCALE sin pérdida (8 bits, sin color); BAYER crudo (8 bits por fotosito, sin pérdida; se
+      debayeriza en la PC con cv2.cvtColor); RGB565 sin pérdida no conviene (5/6/5 bits: escalones de 8,
+      4 y 8 niveles, más gruesos que el JPEG). Haría falta un modo en capture() que mande ancho, alto y
+      bytes crudos, y su inverso en OpenMVCamera.capturar(). Medir antes cuánto tarda (2592 x 1944 en 8
+      bits son ~5 MB contra ~1.3 MB del JPEG) y si en modo crudo exposición, ganancia y balance de
+      blancos valen igual.
+  19. Nombre de las fotos con los parámetros de la cámara, para códigos nuevos (Franco, 2026-12-14).
+      Franco suele guardar las fotos como "{coordenadas_xyz} {hora_actual}" y anota los parámetros a
+      mano (p. ej. "Configuracion de la OpenMV.txt" en la carpeta de fotos de 26.11.11). Propuesta:
+      "{coordenadas_xyz} {hora_actual} {exposure_us} {gain_db} {whitebal}".
+      Para eso, guardar exposure_us, gain_db y whitebal como atributos (self) de OpenMVCamera, que
+      actualicen set_exposure(), set_gain(), set_whitebal() y config_de_una(), y que guardar_imagen()
+      use para armar el nombre (en general los parámetros no se cambian todo el tiempo). En modo
+      automático los valores cambian a cada foto y el atributo no sirve: a decidir (idea de Claude) si
+      se guarda None y se pone "auto" en el nombre, o si se leen con info() en cada captura.
+  En revisión
+  20. Mosaico (Franco, 2026-12-14): el 2026-12-13 intentó armar un mosaico y no funcionó (todavía sin
+      detalle de qué falló). Franco cree que el barrido (26.11.17) está bien hecho, pero hay que ponerlo
+      en revisión. Sin diagnosticar.
+      Dato ya anotado en D (26.11.17): la reconstrucción de 26.09.29 importa metricas_enfoque, que ya no
+      existe, y falta portarla; no se sabe si es esto lo que falló. Para diagnosticar hace falta el
+      mensaje de error (o cómo se ve el mosaico mal armado) y los tiles.csv y parametros_barrido.json de
+      esa corrida. El barrido figura NO PROBADO (probado con simuladores).
 
 
 ======================================================================================================

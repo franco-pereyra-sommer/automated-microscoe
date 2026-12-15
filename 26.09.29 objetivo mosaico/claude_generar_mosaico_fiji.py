@@ -19,8 +19,11 @@ import numpy as np
 # from busqueda_muestra import posicionar_en_muestra, FUNCIONES_METRICA
 from busqueda_muestra import *
 
-from Main import OpenMVCamera
-from Main import TrimakerCOSMOS
+# from Main import OpenMVCamera
+# from Main import TrimakerCOSMOS
+
+from camara_openmv import OpenMVCamera
+from impresora_cosmos import TrimakerCOSMOS
 
 
 from pathlib import Path
@@ -30,9 +33,30 @@ import re
 from PIL import Image
 import cv2
 
-from metricas_enfoque import extraer_coordenadas
+# from metricas_enfoque import extraer_coordenadas
 # from reconstruir_mosaico import _escalas_px_por_mm, _posicion_nominal_px
 
+def extraer_coordenadas(ruta):
+    """
+    Extrae x, y, z de un nombre como:
+
+    2026-06-25_18-04-55 (150.4375, 100.0, 42.4375).jpg
+    """
+
+    nombre = ruta.stem
+
+    patron = r"\(([-+0-9.eE]+),\s*([-+0-9.eE]+),\s*([-+0-9.eE]+)\)"
+
+    coincidencia = re.search(patron, nombre)
+
+    if coincidencia is None:
+        raise ValueError(
+            f"No se encontraron coordenadas en:\n{ruta.name}"
+        )
+
+    x, y, z = map(float, coincidencia.groups())
+
+    return x, y, z
 
 # =================
 # EJE DE LA CÁMARA vs. EJE DE LA IMPRESORA
@@ -480,6 +504,8 @@ def generar_mosaico_fiji(
     return ejecutar_fiji_headless(ruta_fiji, carpeta_fotos, carpeta_salida, **kwargs_stitching)
 
 
+#%%
+
 # ============================================================
 # EJEMPLO DE USO
 # ============================================================
@@ -505,6 +531,50 @@ if __name__ == "__main__":
         fov_x_mm=0.21,
         fov_y_mm=0.286,
     )
+
+
+#%%
+
+
+if __name__ == "__main__":
+
+    generar_mosaico_fiji(
+        carpeta_fotos=r"C:\BackUp\Facultad\Labo 7\Fotos\26.09.29 Param cam - Fiji mosaico\mosaico prueba pasasa parasitos fijos",
+        ruta_fiji=r"C:\BackUp\Facultad\Labo 7\Fiji.app\ImageJ-win64.exe",
+        fov_x_mm=0.21,
+        fov_y_mm=0.286,
+    )
+
+
+#%%
+
+# 2026/12/13
+if __name__ == "__main__":
+
+    generar_mosaico_fiji(
+        # carpeta_fotos=r"C:\BackUp\Facultad\Labo 7\Fotos\26.11.25 barrido mosaico\muestra 2026-11-25_11-01-02",
+        carpeta_fotos=r"C:\BackUp\Facultad\Labo 7\Fotos\26.11.25 barrido mosaico\lol",
+        ruta_fiji=r"C:\BackUp\Facultad\Labo 7\Fiji.app\ImageJ-win64.exe",
+        fov_x_mm=0.0835,
+        fov_y_mm=0.111,
+    )
+
+
+
+# %%
+
+
+# 2026/12/13
+if __name__ == "__main__":
+
+    generar_mosaico_fiji(
+        # carpeta_fotos=r"C:\BackUp\Facultad\Labo 7\Fotos\26.11.17 param busqueda_muestra + barr mosaico incompleto\barrido mosaico\muestra 2026-11-17_15-49-41",
+        carpeta_fotos=r"C:\BackUp\Facultad\Labo 7\Fotos\26.11.17 param busqueda_muestra + barr mosaico incompleto\barrido mosaico\muestra 2026-11-17_16-12-24",
+        ruta_fiji=r"C:\BackUp\Facultad\Labo 7\Fiji.app\ImageJ-win64.exe",
+        fov_x_mm=0.0835,
+        fov_y_mm=0.111,
+    )
+
 
 
 # %%

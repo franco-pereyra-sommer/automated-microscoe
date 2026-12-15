@@ -1,0 +1,52 @@
+Comparación construido / mesa, 16 glóbulos, fotos del construido ['micro_const_1', 'micro_const_2'] y de la mesa ['micro_mesa_1', 'micro_mesa_2', 'micro_mesa_3'].
+Resolución = raíz(2) * sigma de la erf por rayo, mediana de los rayos válidos, en um con la escala de cada foto ({'mesa': 0.092361, 'construido': 0.042867}); contraste = Michelson |B| / A.
+Cociente > 1 en resolución: el construido tiene el borde más ancho (resuelve peor); < 1 en contraste: el construido tiene menos contraste.
+
+Canal gris  (principal)
+-----------------------
+Resolución (raíz(2) * sigma, um)
+    construido 0.8543 ± 0.0917   |   mesa 0.5617 ± 0.0522   (media y desvío entre glóbulos)
+    cociente construido / mesa = 1.551 ± 0.083   [1.423 (glóbulo 4) a 1.728 (glóbulo 11)]   n = 16
+    según la combinación de fotos el coeficiente va de 1.263 (micro_const_2 / micro_mesa_1) a 1.789 (micro_const_1 / micro_mesa_2); desvío entre las combinaciones 0.222 (común a todos los glóbulos: no está dentro del desvío entre glóbulos)
+    valor medio por foto: micro_const_1 0.869, micro_const_2 0.839, micro_mesa_1 0.669, micro_mesa_2 0.485, micro_mesa_3 0.532
+    controles: mediana 1.557, media geométrica 1.549, desvío/raíz(n) 0.021; sensibilidad a la foto (desvío típico de las combinaciones de un glóbulo) 0.245
+    error sistemático por la escala (todos los glóbulos a la vez): ± 0.28 % del cociente
+Contraste (Michelson)
+    construido 0.2393 ± 0.0302   |   mesa 0.3407 ± 0.0456   (media y desvío entre glóbulos)
+    cociente construido / mesa = 0.739 ± 0.027   [0.685 (glóbulo 16) a 0.785 (glóbulo 12)]   n = 16
+    según la combinación de fotos el coeficiente va de 0.518 (micro_const_2 / micro_mesa_1) a 0.966 (micro_const_1 / micro_mesa_2); desvío entre las combinaciones 0.175 (común a todos los glóbulos: no está dentro del desvío entre glóbulos)
+    valor medio por foto: micro_const_1 0.250, micro_const_2 0.229, micro_mesa_1 0.444, micro_mesa_2 0.260, micro_mesa_3 0.318
+    controles: mediana 0.735, media geométrica 0.739, desvío/raíz(n) 0.007; sensibilidad a la foto (desvío típico de las combinaciones de un glóbulo) 0.182
+
+Canal G
+-------
+Resolución (raíz(2) * sigma, um)
+    construido 0.8367 ± 0.1089   |   mesa 0.5618 ± 0.0556   (media y desvío entre glóbulos)
+    cociente construido / mesa = 1.506 ± 0.116   [1.351 (glóbulo 1) a 1.789 (glóbulo 14)]   n = 16
+    según la combinación de fotos el coeficiente va de 1.289 (micro_const_2 / micro_mesa_1) a 1.748 (micro_const_1 / micro_mesa_2); desvío entre las combinaciones 0.171 (común a todos los glóbulos: no está dentro del desvío entre glóbulos)
+    valor medio por foto: micro_const_1 0.867, micro_const_2 0.807, micro_mesa_1 0.629, micro_mesa_2 0.495, micro_mesa_3 0.562
+    controles: mediana 1.473, media geométrica 1.502, desvío/raíz(n) 0.029; sensibilidad a la foto (desvío típico de las combinaciones de un glóbulo) 0.214
+    error sistemático por la escala (todos los glóbulos a la vez): ± 0.28 % del cociente
+Contraste (Michelson)
+    construido 0.2669 ± 0.0333   |   mesa 0.3682 ± 0.0497   (media y desvío entre glóbulos)
+    cociente construido / mesa = 0.768 ± 0.033   [0.706 (glóbulo 16) a 0.814 (glóbulo 14)]   n = 16
+    según la combinación de fotos el coeficiente va de 0.532 (micro_const_2 / micro_mesa_1) a 1.007 (micro_const_1 / micro_mesa_2); desvío entre las combinaciones 0.192 (común a todos los glóbulos: no está dentro del desvío entre glóbulos)
+    valor medio por foto: micro_const_1 0.275, micro_const_2 0.259, micro_mesa_1 0.488, micro_mesa_2 0.275, micro_mesa_3 0.341
+    controles: mediana 0.765, media geométrica 0.768, desvío/raíz(n) 0.008; sensibilidad a la foto (desvío típico de las combinaciones de un glóbulo) 0.190
+
+Canal R
+-------
+Resolución (raíz(2) * sigma, um)
+    construido 0.8073 ± 0.0527   |   mesa 0.5460 ± 0.0437   (media y desvío entre glóbulos)
+    cociente construido / mesa = 1.521 ± 0.076   [1.422 (glóbulo 9) a 1.641 (glóbulo 16)]   n = 16
+    según la combinación de fotos el coeficiente va de 1.199 (micro_const_1 / micro_mesa_1) a 1.700 (micro_const_2 / micro_mesa_2); desvío entre las combinaciones 0.240 (común a todos los glóbulos: no está dentro del desvío entre glóbulos)
+    valor medio por foto: micro_const_1 0.798, micro_const_2 0.816, micro_mesa_1 0.671, micro_mesa_2 0.482, micro_mesa_3 0.485
+    controles: mediana 1.530, media geométrica 1.519, desvío/raíz(n) 0.019; sensibilidad a la foto (desvío típico de las combinaciones de un glóbulo) 0.272
+    error sistemático por la escala (todos los glóbulos a la vez): ± 0.28 % del cociente
+Contraste (Michelson)
+    construido 0.3121 ± 0.0425   |   mesa 0.3690 ± 0.0452   (media y desvío entre glóbulos)
+    cociente construido / mesa = 0.896 ± 0.036   [0.827 (glóbulo 5) a 0.945 (glóbulo 8)]   n = 16
+    según la combinación de fotos el coeficiente va de 0.608 (micro_const_2 / micro_mesa_1) a 1.142 (micro_const_1 / micro_mesa_2); desvío entre las combinaciones 0.222 (común a todos los glóbulos: no está dentro del desvío entre glóbulos)
+    valor medio por foto: micro_const_1 0.321, micro_const_2 0.303, micro_mesa_1 0.498, micro_mesa_2 0.282, micro_mesa_3 0.327
+    controles: mediana 0.904, media geométrica 0.896, desvío/raíz(n) 0.009; sensibilidad a la foto (desvío típico de las combinaciones de un glóbulo) 0.239
+
