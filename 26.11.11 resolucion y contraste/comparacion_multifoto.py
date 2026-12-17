@@ -15,6 +15,11 @@ Qué hace, en orden:
      (2 del construido x 3 de la mesa = 6); el valor del glóbulo es la media de esos cocientes y su incertidumbre
      el desvio (ddof=1) de las 6 combinaciones. El coeficiente global es la media de los valores de los glóbulos;
      se informan el desvío entre glóbulos y el mínimo y el máximo de los valores de los glóbulos.
+  4. En la tabla del informe, "cuánto peor es el construido" en porcentaje (porcentaje_peor):
+       resolución: (cociente - 1) * 100   -> cuánto MÁS ANCHO es el borde del construido (peor resolución = mayor valor)
+       contraste:  (1 - cociente) * 100   -> cuánto MENOS contraste tiene el construido
+     Son transformaciones lineales del cociente, así que el promedio de los porcentajes es el porcentaje del promedio
+     y el mínimo y el máximo son los de los valores de los glóbulos (para el contraste el mínimo sale del cociente máximo).
 
 Sobre las incertidumbres (para no leerlas mal):
   - Las 6 combinaciones usan solo 5 fotos, así que no son independientes: su desvío mide cuánto depende el
@@ -456,7 +461,8 @@ COLUMNAS_COCIENTES_INDIVIDUALES = ("canal", "magnitud", "globulo", "foto_constru
 
 COLUMNAS_TABLA_INFORME = (
     "canal", "magnitud", "unidad", "n_globulos", "coeficiente_construido_sobre_mesa", "desvio_entre_globulos", "minimo", "globulo_minimo",
-    "maximo", "globulo_maximo", "coef_combinacion_minimo", "combinacion_minima", "coef_combinacion_maximo", "combinacion_maxima",
+    "maximo", "globulo_maximo", "peor_promedio_pct", "peor_desvio_entre_globulos_pct", "peor_minimo_pct", "globulo_peor_minimo",
+    "peor_maximo_pct", "globulo_peor_maximo", "peor_combinacion_minimo_pct", "peor_combinacion_maximo_pct", "coef_combinacion_minimo", "combinacion_minima", "coef_combinacion_maximo", "combinacion_maxima",
     "desvio_entre_combinaciones_de_fotos", "error_sistematico_escala_rel", "valor_construido", "desvio_construido", "valor_mesa",
     "desvio_mesa", "error_estandar_desvio_sobre_raiz_n", "mediana", "media_geometrica", "sensibilidad_a_la_foto")
 
@@ -531,16 +537,44 @@ def filas_resumen_por_foto(mediciones_por_canal, sistema_de_foto):
     return filas
 
 
+def porcentaje_peor(magnitud, cociente):
+    """Porcentaje en que el construido es peor que la mesa, dado el cociente construido / mesa de esa magnitud.
+
+    Resolución (un valor mayor es peor): (cociente - 1) * 100. Contraste (un valor menor es peor): (1 - cociente) * 100.
+    Un valor negativo significa que el construido es MEJOR que la mesa."""
+    if magnitud == RESOLUCION:
+        return 100.0 * (cociente - 1.0)
+    if magnitud == CONTRASTE:
+        return 100.0 * (1.0 - cociente)
+    raise ValueError(f"magnitud desconocida: {magnitud!r}.")
+
+
+def extremos_porcentaje_peor(magnitud, minimo, globulo_minimo, maximo, globulo_maximo):
+    """(pct_min, globulo_pct_min, pct_max, globulo_pct_max): los porcentajes de peor del cociente mínimo y del máximo, ordenados.
+
+    En el contraste el porcentaje baja cuando el cociente sube, así que el mínimo del porcentaje sale del cociente máximo."""
+    a = (porcentaje_peor(magnitud, minimo), globulo_minimo)
+    b = (porcentaje_peor(magnitud, maximo), globulo_maximo)
+    (pct_min, glob_min), (pct_max, glob_max) = sorted([a, b], key=lambda par: par[0])
+    return pct_min, glob_min, pct_max, glob_max
+
+
 def filas_tabla_informe(canal, comparaciones, error_rel_escala):
     """Las filas de la tabla para el informe de un canal: una por magnitud (resolución, contraste)."""
     filas = []
     unidades = {RESOLUCION: "construido / mesa, en um", CONTRASTE: "construido / mesa, Michelson"}
     for magnitud, comparacion in comparaciones.items():
         g = comparacion.global_
+        c = comparacion.entre_combinaciones
+        pct_min, glob_pct_min, pct_max, glob_pct_max = extremos_porcentaje_peor(magnitud, g.minimo, g.globulo_minimo, g.maximo, g.globulo_maximo)
+        pct_comb_min, _, pct_comb_max, _ = extremos_porcentaje_peor(magnitud, c.minimo, "", c.maximo, "")
         filas.append({
             "canal": canal, "magnitud": magnitud, "unidad": unidades[magnitud], "n_globulos": g.n,
             "coeficiente_construido_sobre_mesa": g.media, "desvio_entre_globulos": g.desvio, "minimo": g.minimo, "globulo_minimo": g.globulo_minimo,
             "maximo": g.maximo, "globulo_maximo": g.globulo_maximo,
+            "peor_promedio_pct": porcentaje_peor(magnitud, g.media), "peor_desvio_entre_globulos_pct": 100.0 * g.desvio,
+            "peor_minimo_pct": pct_min, "globulo_peor_minimo": glob_pct_min, "peor_maximo_pct": pct_max, "globulo_peor_maximo": glob_pct_max,
+            "peor_combinacion_minimo_pct": pct_comb_min, "peor_combinacion_maximo_pct": pct_comb_max,
             "coef_combinacion_minimo": comparacion.entre_combinaciones.minimo, "combinacion_minima": " / ".join(comparacion.entre_combinaciones.combinacion_minima),
             "coef_combinacion_maximo": comparacion.entre_combinaciones.maximo, "combinacion_maxima": " / ".join(comparacion.entre_combinaciones.combinacion_maxima),
             "desvio_entre_combinaciones_de_fotos": comparacion.entre_combinaciones.desvio,
@@ -558,6 +592,7 @@ def texto_tabla_informe(filas_por_canal, canal_principal, comparaciones_por_cana
     canales = [canal_principal] + [c for c in filas_por_canal if c != canal_principal]
     lineas = []
     nombres = {RESOLUCION: "Resolución (raíz(2) * sigma, um)", CONTRASTE: "Contraste (Michelson)"}
+    significados = {RESOLUCION: "borde más ancho (peor resolución)", CONTRASTE: "menos contraste"}
     for canal in canales:
         if canal not in filas_por_canal:
             continue
@@ -569,6 +604,11 @@ def texto_tabla_informe(filas_por_canal, canal_principal, comparaciones_por_cana
                           "   (media y desvío entre glóbulos)")
             lineas.append(f"    cociente construido / mesa = {fila['coeficiente_construido_sobre_mesa']:.3f} ± {fila['desvio_entre_globulos']:.3f}"
                           f"   [{fila['minimo']:.3f} (glóbulo {fila['globulo_minimo']}) a {fila['maximo']:.3f} (glóbulo {fila['globulo_maximo']})]   n = {fila['n_globulos']}")
+            lineas.append(f"    el construido es PEOR que la mesa en {fila['peor_promedio_pct']:.1f} % ({significados[fila['magnitud']]}), promedio de los glóbulos "
+                          f"(desvío entre glóbulos ± {fila['peor_desvio_entre_globulos_pct']:.1f} puntos)")
+            lineas.append(f"    rango entre glóbulos: de {fila['peor_minimo_pct']:.1f} % (glóbulo {fila['globulo_peor_minimo']}) a "
+                          f"{fila['peor_maximo_pct']:.1f} % (glóbulo {fila['globulo_peor_maximo']}); según la combinación de fotos, de "
+                          f"{fila['peor_combinacion_minimo_pct']:.1f} % a {fila['peor_combinacion_maximo_pct']:.1f} %")
             lineas.append(f"    según la combinación de fotos el coeficiente va de {fila['coef_combinacion_minimo']:.3f} ({fila['combinacion_minima']}) a "
                           f"{fila['coef_combinacion_maximo']:.3f} ({fila['combinacion_maxima']}); desvío entre las combinaciones {fila['desvio_entre_combinaciones_de_fotos']:.3f}"
                           " (común a todos los glóbulos: no está dentro del desvío entre glóbulos)")

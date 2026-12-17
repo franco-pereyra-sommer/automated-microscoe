@@ -27,6 +27,9 @@ from comparacion_multifoto import (
     comparar_magnitud,
     circulos_con_diametro_raro,
     error_relativo_escala,
+    extremos_porcentaje_peor,
+    porcentaje_peor,
+    COLUMNAS_TABLA_INFORME,
     filas_coeficientes_por_combinacion,
     filas_resumen_por_foto,
     filas_tabla_informe,
@@ -248,6 +251,36 @@ def prueba_tabla_del_informe():
     combinaciones = filas_coeficientes_por_combinacion("gris", comparacion)
     assert len(combinaciones) == 2 * 6 and {f["magnitud"] for f in combinaciones} == set(MAGNITUDES)
     assert all(f["n_globulos"] == 4 for f in combinaciones)
+    # porcentaje de "peor": en estos datos el construido tiene el valor mayor en las dos magnitudes, así que es peor en
+    # resolución (borde más ancho) y mejor en contraste (porcentaje negativo)
+    for fila in filas:
+        assert fila["peor_minimo_pct"] <= fila["peor_promedio_pct"] <= fila["peor_maximo_pct"]
+        assert fila["peor_combinacion_minimo_pct"] <= fila["peor_combinacion_maximo_pct"]
+        assert abs(fila["peor_desvio_entre_globulos_pct"] - 100.0 * fila["desvio_entre_globulos"]) < 1e-9
+    assert filas[0]["peor_promedio_pct"] > 0 and filas[1]["peor_promedio_pct"] < 0
+    assert abs(filas[0]["peor_promedio_pct"] - 100.0 * (filas[0]["coeficiente_construido_sobre_mesa"] - 1.0)) < 1e-9
+    assert abs(filas[1]["peor_promedio_pct"] - 100.0 * (1.0 - filas[1]["coeficiente_construido_sobre_mesa"])) < 1e-9
+    assert "es PEOR que la mesa en" in texto and "rango entre glóbulos" in texto
+    columnas_nuevas = {"peor_promedio_pct", "peor_minimo_pct", "peor_maximo_pct", "peor_desvio_entre_globulos_pct"}
+    assert columnas_nuevas <= set(COLUMNAS_TABLA_INFORME) and set(COLUMNAS_TABLA_INFORME) == set(filas[0])
+
+
+def prueba_porcentaje_peor():
+    # a mano: cociente de resolución 1.55 -> 55 % más ancho; cociente de contraste 0.74 -> 26 % menos contraste
+    assert abs(porcentaje_peor(RESOLUCION, 1.55) - 55.0) < 1e-9
+    assert abs(porcentaje_peor(CONTRASTE, 0.74) - 26.0) < 1e-9
+    assert porcentaje_peor(RESOLUCION, 1.0) == 0.0 and porcentaje_peor(CONTRASTE, 1.0) == 0.0
+    assert porcentaje_peor(RESOLUCION, 0.9) < 0 and porcentaje_peor(CONTRASTE, 1.2) < 0      # el construido es mejor
+    # en resolución el mínimo del porcentaje sale del cociente mínimo; en contraste, del cociente máximo (con su glóbulo)
+    assert extremos_porcentaje_peor(RESOLUCION, 1.42, 4, 1.73, 11) == (porcentaje_peor(RESOLUCION, 1.42), 4, porcentaje_peor(RESOLUCION, 1.73), 11)
+    pct_min, glob_min, pct_max, glob_max = extremos_porcentaje_peor(CONTRASTE, 0.685, 16, 0.797, 2)
+    assert abs(pct_min - 20.3) < 1e-9 and glob_min == 2 and abs(pct_max - 31.5) < 1e-9 and glob_max == 16
+    try:
+        porcentaje_peor("otra", 1.0)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("una magnitud desconocida debe levantar ValueError")
 
 
 def prueba_resumen_por_foto():
@@ -279,7 +312,7 @@ def prueba_figuras():
 
 PRUEBAS = [prueba_factor_resolucion, prueba_contraste_y_dispersion_de_rayos, prueba_sin_globulo_no_inventa_valores, prueba_cocientes_a_mano,
            prueba_resumen_global, prueba_falta_una_foto, prueba_escalas_distintas, prueba_error_de_escala, prueba_numeracion_en_comun,
-           prueba_circulos_raros, prueba_coeficiente_por_combinacion, prueba_tabla_del_informe, prueba_resumen_por_foto, prueba_figuras]
+           prueba_circulos_raros, prueba_coeficiente_por_combinacion, prueba_tabla_del_informe, prueba_porcentaje_peor, prueba_resumen_por_foto, prueba_figuras]
 
 
 if __name__ == "__main__":

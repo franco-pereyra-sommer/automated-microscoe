@@ -27,9 +27,11 @@ from scipy.special import erf
 
 
 ESTILO_FIGURAS = {
-    "font.size": 9, "axes.labelsize": 9, "axes.titlesize": 9, "xtick.labelsize": 8, "ytick.labelsize": 8, "legend.fontsize": 8,
+    "font.size": 14, "axes.labelsize": 14, "axes.titlesize": 14, "xtick.labelsize": 12, "ytick.labelsize": 12, "legend.fontsize": 12,
     "axes.spines.top": False, "axes.spines.right": False, "legend.frameon": False,
 }
+
+print(f"{ESTILO_FIGURAS["font.size"] = }")
 
 # --- campos ---
 PX_POR_PULGADA_CAMPO = 360        # píxeles de la foto por pulgada de figura (define el tamaño en papel)
@@ -154,15 +156,25 @@ def graficar_rayos(imagen_bgr, medicion, canal, ruta_salida=None, titulo=None, c
         eje_foto.set_xlim(c0 - 0.5, c1 - 0.5)
         eje_foto.set_ylim(f1 - 0.5, f0 - 0.5)
         eje_foto.set_axis_off()
-        eje_foto.set_title(titulo or f"Glóbulo {medicion.numero} ({canal})", loc="left")
+        # eje_foto.set_title(titulo or f"Glóbulo {medicion.numero} ({canal})", loc="left")
         # leyenda de colores debajo de la foto: usados y, por cada motivo de descarte, cuántos rayos y por qué
+        # motivos = Counter(rayo.motivo for rayo in descartados)
+        # marcas = [Line2D([0], [0], color=COLOR_RAYO_USADO, lw=2.4)]
+        # textos = [f"usados: {len(validos)} de {len(resultado.rayos)}"]
+        # for motivo, n in motivos.most_common():
+        #     marcas.append(Line2D([0], [0], color=COLOR_RAYO_DESCARTADO, lw=2.4))
+        #     textos.append(textwrap.fill(f"descartados ({n}): {motivo}", width=ANCHO_TEXTO_LEYENDA))
+        # eje_foto.legend(marcas, textos, loc="upper left", bbox_to_anchor=(0.0, -0.02), frameon=False, fontsize=8, handlelength=1.6,
+        #                 labelspacing=0.5, borderaxespad=0.0)
+
+        # No me gusta que haya una descripcion de porque se descartaron
         motivos = Counter(rayo.motivo for rayo in descartados)
         marcas = [Line2D([0], [0], color=COLOR_RAYO_USADO, lw=2.4)]
         textos = [f"usados: {len(validos)} de {len(resultado.rayos)}"]
-        for motivo, n in motivos.most_common():
-            marcas.append(Line2D([0], [0], color=COLOR_RAYO_DESCARTADO, lw=2.4))
-            textos.append(textwrap.fill(f"descartados ({n}): {motivo}", width=ANCHO_TEXTO_LEYENDA))
-        eje_foto.legend(marcas, textos, loc="upper left", bbox_to_anchor=(0.0, -0.02), frameon=False, fontsize=8, handlelength=1.6,
+
+        marcas.append(Line2D([0], [0], color=COLOR_RAYO_DESCARTADO, lw=2.4))
+        textos.append(textwrap.fill(f"descartados: {len(descartados)}", width=ANCHO_TEXTO_LEYENDA))
+        eje_foto.legend(marcas, textos, loc="upper left", bbox_to_anchor=(0.0, -0.02), frameon=False, fontsize=ESTILO_FIGURAS["legend.fontsize"], handlelength=1.6,
                         labelspacing=0.5, borderaxespad=0.0)
 
         # perfiles alineados en el borde y normalizados con la mediana de los usados: 0 = nivel medio del borde, -1 interior, +1 fondo
@@ -183,17 +195,20 @@ def graficar_rayos(imagen_bgr, medicion, canal, ruta_salida=None, titulo=None, c
         eje_perfiles.axvline(0, color="0.8", lw=0.6, zorder=1)
         eje_perfiles.set_xlim(-0.8 * radio, 0.8 * radio)
         eje_perfiles.set_ylim(-1.6, 1.6)
-        eje_perfiles.set_xlabel("distancia al borde del ajuste, r - r0 [px]")
-        eje_perfiles.set_ylabel("(I - A) / B  (−1 interior, +1 fondo)")
-        eje_perfiles.set_title("Perfiles alineados en el borde", loc="left")
+        # eje_perfiles.set_xlabel("distancia al borde del ajuste, r - r0 [px]")
+        eje_perfiles.set_xlabel("Distancia radial respecto del borde ajustado[px]")
+        # eje_perfiles.set_ylabel("(I - A) / B  (−1 interior, +1 fondo)")
+        eje_perfiles.set_ylabel("(Intensidad - a) / b")
+        # eje_perfiles.set_title("Perfiles alineados en el borde", loc="left")
         eje_perfiles.legend([Line2D([0], [0], color="0.55", lw=1.6), Line2D([0], [0], color=COLOR_RAYO_DESCARTADO, lw=1.6),
                              Line2D([0], [0], color="black", lw=1.8)], ["usados", "descartados", "erf de la mediana"],
-                            loc="upper left", bbox_to_anchor=(0.0, -0.14), ncol=3, frameon=False, fontsize=8, handlelength=1.6)
+                            loc="upper left", bbox_to_anchor=(0.0, -0.14), ncol=3, frameon=False, fontsize=ESTILO_FIGURAS["legend.fontsize"], handlelength=1.6)
         texto = f"resolución √2·σ = {medicion.resolucion_px:.2f} px"
         if medicion.um_por_px:
             texto += f" = {medicion.resolucion_um:.3f} µm"
         texto += f"\nMichelson = {medicion.contraste:.3f}\n(mediana de los {len(validos)} rayos usados)"
-        eje_perfiles.text(0.03, 0.97, texto, transform=eje_perfiles.transAxes, ha="left", va="top", fontsize=8.5)
+        # eje_perfiles.text(0.03, 0.97, texto, transform=eje_perfiles.transAxes, ha="left", va="top", fontsize=8.5)
+        print(f"{titulo}\n{texto}\n(−1 interior, +1 fondo)\n\n")
         figura.tight_layout()
         if ruta_salida is not None:
             Path(ruta_salida).parent.mkdir(parents=True, exist_ok=True)
