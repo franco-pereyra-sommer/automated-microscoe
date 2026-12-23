@@ -1,3 +1,7 @@
 # pixi environments
 .pixi/*
 !.pixi/config.toml
+
+# Aplicación 26.12.21: las fotos (185 MB) y los resultados (73 MB) no se suben; se regeneran corriendo los scripts
+/26.12.21 comparacion y caracteristicas/Fotos/
+/26.12.21 comparacion y caracteristicas/resultados/
